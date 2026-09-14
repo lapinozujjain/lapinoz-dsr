@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
-import { TrendingUp, Wallet, CreditCard, IndianRupee, PieChart, X } from 'lucide-react';
+import { TrendingUp, Wallet, CreditCard, IndianRupee, PieChart, Receipt, X } from 'lucide-react';
 import { StatCard, DateRangePicker } from '../components/common';
 import { useDateRangeFilter } from '../hooks/useDateRangeFilter';
 import { formatCurrency } from '../utils/date';
@@ -20,6 +20,7 @@ const UENGAGE_ICON = 'https://www.uengage.io/images/uengage-logo-new-green.svg';
 export default function Dashboard({ entries, outlet }) {
   const { startDate, endDate, draftStart, draftEnd, setDraftStart, setDraftEnd, filteredEntries, fetchReports, minDate, maxDate } = useDateRangeFilter(entries);
   const [showExpenseBreakdown, setShowExpenseBreakdown] = useState(false);
+  const [showGstBreakdown, setShowGstBreakdown] = useState(false);
 
   // All of these were previously plain `.reduce()` calls re-run on every
   // render (including renders triggered by unrelated state, e.g. opening
@@ -57,6 +58,21 @@ export default function Dashboard({ entries, outlet }) {
     return Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
   }, [filteredEntries]);
 
+  // Total GST Sale excludes Swiggy and Zomato, since those platforms
+  // handle and remit GST on their own orders directly — this only
+  // covers sales the outlet itself is liable for GST on (POS, counter
+  // cash, Uengage). That figure is GST-INCLUSIVE (the sale value already
+  // has 5% GST baked in), so SGST/CGST are extracted back out of it
+  // rather than added on top: for a GST-inclusive amount, GST = value ×
+  // (rate / (100 + rate)) — so each half (SGST, CGST) is totalGstSale ×
+  // (2.5 / 105), not totalGstSale × 2.5%.
+  const gst = useMemo(() => {
+    const totalGstSale = totals.totalSales - totals.totalSwiggy - totals.totalZomato;
+    const sgst = totalGstSale * (2.5 / 105);
+    const cgst = totalGstSale * (2.5 / 105);
+    return { totalGstSale, sgst, cgst };
+  }, [totals.totalSales, totals.totalSwiggy, totals.totalZomato]);
+
   const chartData = useMemo(() => (
     // filteredEntries is descending (from the Firestore query); reverse
     // so the chart reads left-to-right chronologically.
@@ -93,7 +109,21 @@ export default function Dashboard({ entries, outlet }) {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 no-print">
-        <StatCard title="Total Sales" value={formatCurrency(totals.totalSales)} icon={<TrendingUp className="text-blue-500" />} color="bg-blue-50" />
+        <StatCard
+          title="Total Sales"
+          value={formatCurrency(totals.totalSales)}
+          icon={<TrendingUp className="text-blue-500" />}
+          color="bg-blue-50"
+          action={
+            <button
+              onClick={() => setShowGstBreakdown(true)}
+              title="View GST breakdown"
+              className="text-gray-400 hover:text-blue-600 transition-colors"
+            >
+              <Receipt size={16} />
+            </button>
+          }
+        />
         <StatCard title="Counter Cash Sale" value={formatCurrency(totals.cashSales)} icon={<IndianRupee className="text-green-500" />} color="bg-green-50" />
         <StatCard title="Total Cash Sale" value={formatCurrency(totals.totalCashSale)} icon={<Wallet className="text-purple-500" />} color="bg-purple-50" />
         <StatCard
@@ -174,6 +204,34 @@ export default function Dashboard({ entries, outlet }) {
               <div className="flex justify-between pt-4 border-t mt-4 font-bold text-lg">
                 <span>Total</span>
                 <span>{formatCurrency(totals.totalExpenses)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showGstBreakdown && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 no-print">
+          <div className="bg-white p-6 rounded-lg w-full max-w-md">
+            <div className="flex justify-between items-center mb-4 border-b pb-2">
+              <div>
+                <h3 className="text-lg font-bold">GST Breakdown</h3>
+                <p className="text-xs text-gray-400">{startDate} to {endDate}</p>
+              </div>
+              <button onClick={() => setShowGstBreakdown(false)}><X size={24} /></button>
+            </div>
+            <div className="space-y-2">
+              <div className="flex justify-between p-2 bg-blue-50 rounded border border-blue-100">
+                <span className="font-semibold text-blue-900">Total GST Sale</span>
+                <span className="font-bold text-blue-900">{formatCurrency(gst.totalGstSale)}</span>
+              </div>
+              <div className="flex justify-between p-2 rounded">
+                <span className="font-medium text-gray-700">CGST @ 2.5%</span>
+                <span className="font-bold text-gray-900">{formatCurrency(gst.cgst)}</span>
+              </div>
+              <div className="flex justify-between p-2 rounded">
+                <span className="font-medium text-gray-700">SGST @ 2.5%</span>
+                <span className="font-bold text-gray-900">{formatCurrency(gst.sgst)}</span>
               </div>
             </div>
           </div>
