@@ -11,6 +11,7 @@ import { auth, db, USERS_COLLECTION, APP_CONFIG_COLLECTION, FIREBASE_PROJECT_ID 
 import { OUTLETS, DEFAULT_LEGACY_OUTLET, OUTLET_STORAGE_KEY, VIEW_ACCESS, ROLES } from './constants';
 import { useEntries } from './hooks/useEntries';
 import { useInventoryMaster, useInventoryDailyRecords } from './hooks/useInventory';
+import { useCashAdjustments } from './hooks/useCashAdjustments';
 import { useCurrentUserRole, useAllUsers } from './hooks/useAppUsers';
 import { NavButton, MobileNavButton, OutletSelector, ConfirmDialog } from './components/common';
 import Dashboard from './views/Dashboard';
@@ -63,6 +64,7 @@ export default function App() {
   const { entries, loading: dsrLoading, error: dsrError } = useEntries(user, dataAccessEnabled);
   const { items: masterItems, loading: masterLoading } = useInventoryMaster(user, dataAccessEnabled);
   const { records: inventoryRecords } = useInventoryDailyRecords(user, outlet, dataAccessEnabled);
+  const { adjustments: cashAdjustments } = useCashAdjustments(user, outlet, dataAccessEnabled);
 
   const outletEntries = useMemo(
     () => entries.filter(e => ((e.outlet || DEFAULT_LEGACY_OUTLET).trim().toUpperCase() === outlet.trim().toUpperCase())),
@@ -217,7 +219,7 @@ export default function App() {
 
     switch (view) {
       case 'dashboard':
-        return <Dashboard entries={outletEntries} outlet={outlet} />;
+        return <Dashboard entries={outletEntries} outlet={outlet} user={user} role={role} cashAdjustments={cashAdjustments} />;
       case 'new':
         return (
           <NewEntryForm
@@ -262,7 +264,7 @@ export default function App() {
       case 'user_management':
         return <UserManagement user={user} allUsers={allUsers} />;
       default:
-        return <Dashboard entries={outletEntries} outlet={outlet} />;
+        return <Dashboard entries={outletEntries} outlet={outlet} user={user} role={role} cashAdjustments={cashAdjustments} />;
     }
   };
 

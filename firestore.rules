@@ -80,5 +80,13 @@ service cloud.firestore {
       allow create, update: if isAnyActiveRole();
       allow delete: if isOwner();
     }
+
+    // --- Cash-in-Hand adjustments (ad-hoc expenses that only reduce the
+    // Dashboard's "Cash in Hand" tile, separate from a DSR entry's own
+    // expenses) ---
+    match /cash_adjustments/{adjustmentId} {
+      allow read: if isAnyActiveRole();
+      allow create, delete: if isOwnerOrManager();
+    }
   }
 }

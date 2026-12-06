@@ -30,6 +30,12 @@ export const INVENTORY_MASTER_COLLECTION = 'inventory_master';
 export const INVENTORY_DAILY_COLLECTION = 'inventory_daily_records';
 export const USERS_COLLECTION = 'users';
 export const APP_CONFIG_COLLECTION = 'app_config';
+// Ad-hoc cash expenses logged from the Dashboard's "Cash in Hand" tile —
+// a ledger of its own, entirely separate from a DSR entry's own
+// `expenses` array. These only ever reduce the Cash in Hand figure shown
+// on the Dashboard; they are never folded into totalExpense or any DSR
+// report total.
+export const CASH_ADJUSTMENTS_COLLECTION = 'cash_adjustments';
 
 // Creating another person's account with the normal client SDK
 // (createUserWithEmailAndPassword) automatically signs the CURRENT
