@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { getFirstDayOfMonth, getOneYearAgo, getToday } from '../utils/date';
+import { getFirstDayOfMonth, getLastMonthRange, getOneYearAgo, getToday } from '../utils/date';
 
 // Two layers of date state:
 //  - draftStart/draftEnd: bound directly to the date <input>s, update as
@@ -28,10 +28,22 @@ export function useDateRangeFilter(entries) {
     setEndDate(draftEnd);
   };
 
+  // Quick-select: jumps straight to last month's full range and applies
+  // it immediately. Sets the draft AND applied state together (rather than
+  // setting the drafts and calling fetchReports, which would read the
+  // not-yet-updated draft values) so the pickers and the data stay in sync.
+  const applyLastMonth = () => {
+    const { start, end } = getLastMonthRange();
+    setDraftStart(start);
+    setDraftEnd(end);
+    setStartDate(start);
+    setEndDate(end);
+  };
+
   return {
     startDate, endDate,
     draftStart, draftEnd, setDraftStart, setDraftEnd,
-    filteredEntries, fetchReports,
+    filteredEntries, fetchReports, applyLastMonth,
     minDate: getOneYearAgo(),
     // Reports can't be pulled for a date that hasn't happened yet.
     maxDate: getToday(),

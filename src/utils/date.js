@@ -18,6 +18,18 @@ export const getFirstDayOfMonth = () => {
 
 export const getToday = () => formatLocalDate(new Date());
 
+// First and last calendar day of the previous month, built from local
+// calendar fields (same timezone-safe approach as above). Day 0 of the
+// current month is the last day of the previous month, and JS rolls
+// January back into December of the previous year automatically.
+export const getLastMonthRange = () => {
+  const now = new Date();
+  return {
+    start: formatLocalDate(new Date(now.getFullYear(), now.getMonth() - 1, 1)),
+    end: formatLocalDate(new Date(now.getFullYear(), now.getMonth(), 0)),
+  };
+};
+
 // One year back from today — used to bound both the Firestore query
 // (useEntries) and the date-range picker's earliest selectable date, so
 // they stay in sync.

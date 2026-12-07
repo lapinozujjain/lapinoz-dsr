@@ -36,7 +36,7 @@ export const OutletSelector = React.memo(({ outlet, onChange, options, dark = fa
   </div>
 ));
 
-export const DateRangePicker = React.memo(({ startDate, endDate, onStartChange, onEndChange, onFetch, minDate, maxDate }) => {
+export const DateRangePicker = React.memo(({ startDate, endDate, onStartChange, onEndChange, onFetch, onLastMonth, minDate, maxDate }) => {
   // Neither end of the range can go past today — a report can't cover a
   // day that hasn't happened yet. Callers can still override maxDate if a
   // future need calls for it; otherwise it defaults to today.
@@ -65,6 +65,15 @@ export const DateRangePicker = React.memo(({ startDate, endDate, onStartChange, 
           className="text-sm border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500 outline-none p-1 bg-transparent"
         />
       </div>
+      {onLastMonth && (
+        <button
+          onClick={onLastMonth}
+          title="Show the whole of last month"
+          className="text-sm px-3 py-1.5 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-50 transition-colors"
+        >
+          Last Month
+        </button>
+      )}
       {onFetch && (
         <button
           onClick={onFetch}

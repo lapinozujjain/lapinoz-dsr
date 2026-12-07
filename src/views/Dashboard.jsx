@@ -21,7 +21,7 @@ const SWIGGY_ICON = 'https://cdn.simpleicons.org/swiggy';
 const UENGAGE_ICON = 'https://www.uengage.io/images/uengage-logo-new-green.svg';
 
 export default function Dashboard({ entries, outlet, user, role, cashAdjustments = [] }) {
-  const { startDate, endDate, draftStart, draftEnd, setDraftStart, setDraftEnd, filteredEntries, fetchReports, minDate, maxDate } = useDateRangeFilter(entries);
+  const { startDate, endDate, draftStart, draftEnd, setDraftStart, setDraftEnd, filteredEntries, fetchReports, applyLastMonth, minDate, maxDate } = useDateRangeFilter(entries);
   const [showExpenseBreakdown, setShowExpenseBreakdown] = useState(false);
   const [showGstBreakdown, setShowGstBreakdown] = useState(false);
   const [showCashAdjustments, setShowCashAdjustments] = useState(false);
@@ -198,26 +198,11 @@ export default function Dashboard({ entries, outlet, user, role, cashAdjustments
         <DateRangePicker
           startDate={draftStart} endDate={draftEnd}
           onStartChange={setDraftStart} onEndChange={setDraftEnd}
-          onFetch={fetchReports} minDate={minDate} maxDate={maxDate}
+          onFetch={fetchReports} onLastMonth={applyLastMonth} minDate={minDate} maxDate={maxDate}
         />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 no-print">
-        <StatCard
-          title="Cash in Hand"
-          value={formatCurrency(cashInHand)}
-          icon={<Banknote className="text-emerald-600" />}
-          color="bg-emerald-50"
-          action={
-            <button
-              onClick={() => setShowCashAdjustments(true)}
-              title="View / add cash expenses"
-              className="text-gray-400 hover:text-emerald-600 transition-colors"
-            >
-              <Plus size={16} />
-            </button>
-          }
-        />
         <StatCard
           title="Total Sales"
           value={formatCurrency(totals.totalSales)}
@@ -230,6 +215,21 @@ export default function Dashboard({ entries, outlet, user, role, cashAdjustments
               className="text-gray-400 hover:text-blue-600 transition-colors"
             >
               <Receipt size={16} />
+            </button>
+          }
+        />
+        <StatCard
+          title="Cash in Hand"
+          value={formatCurrency(cashInHand)}
+          icon={<Banknote className="text-emerald-600" />}
+          color="bg-emerald-50"
+          action={
+            <button
+              onClick={() => setShowCashAdjustments(true)}
+              title="View / add cash expenses"
+              className="text-gray-400 hover:text-emerald-600 transition-colors"
+            >
+              <Plus size={16} />
             </button>
           }
         />

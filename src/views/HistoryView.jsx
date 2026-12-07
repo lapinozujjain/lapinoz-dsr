@@ -15,7 +15,7 @@ export default function HistoryView({ entries, user, outlet, role }) {
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const canDelete = role === 'owner';
 
-  const { startDate, endDate, draftStart, draftEnd, setDraftStart, setDraftEnd, filteredEntries, fetchReports, minDate, maxDate } = useDateRangeFilter(entries);
+  const { startDate, endDate, draftStart, draftEnd, setDraftStart, setDraftEnd, filteredEntries, fetchReports, applyLastMonth, minDate, maxDate } = useDateRangeFilter(entries);
 
   // Oldest-first for the table/export, independent of the dashboard's
   // newest-first order.
@@ -144,7 +144,7 @@ export default function HistoryView({ entries, user, outlet, role }) {
         <DateRangePicker
           startDate={draftStart} endDate={draftEnd}
           onStartChange={setDraftStart} onEndChange={setDraftEnd}
-          onFetch={fetchReports} minDate={minDate} maxDate={maxDate}
+          onFetch={fetchReports} onLastMonth={applyLastMonth} minDate={minDate} maxDate={maxDate}
         />
 
         <div className="flex space-x-3">
